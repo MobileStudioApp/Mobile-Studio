@@ -11,7 +11,7 @@ val pythonVersion: String = providers.gradleProperty("mobilestudio.pythonVersion
 android {
     namespace = "com.mobilestudio"
     compileSdk = 35
-    ndkVersion = providers.gradleProperty("mobilestudio.ndkVersion").orNull
+    providers.gradleProperty("mobilestudio.ndkVersion").orNull?.let { ndkVersion = it }
 
     defaultConfig {
         applicationId = "com.mobilestudio"
