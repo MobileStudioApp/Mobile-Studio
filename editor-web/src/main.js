@@ -68,7 +68,7 @@ import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
 
 const BASE_DARK = {
   background: "#17191f",
-  foreground: "#d8dee9",
+  foreground: "#f2f4f8",
   selection: "#3a4a68",
   cursor: "#65a9ff",
   gutter: "#697181",
@@ -88,7 +88,7 @@ const BASE_DARK = {
 
 const BASE_LIGHT = {
   background: "#ffffff",
-  foreground: "#1f2430",
+  foreground: "#0b0d12",
   selection: "#cfe3ff",
   cursor: "#2563eb",
   gutter: "#9ca3af",
@@ -193,7 +193,8 @@ function buildTheme() {
         fontFamily: "ui-monospace, 'Roboto Mono', Menlo, Consolas, monospace",
         lineHeight: "1.5",
       },
-      ".cm-content": { caretColor: p.cursor, padding: "6px 0 64px 0" },
+      ".cm-content": { color: p.foreground, caretColor: p.cursor, padding: "6px 0 64px 0" },
+      ".cm-line": { color: p.foreground },
       ".cm-cursor, .cm-dropCursor": { borderLeftColor: p.cursor, borderLeftWidth: "2px" },
       "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
         { backgroundColor: p.selection },
