@@ -6,12 +6,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val pythonVersion: String = providers.gradleProperty("mobilestudio.pythonVersion").getOrElse("3.14")
+val pythonVersion: String =
+    providers.gradleProperty("mobilestudio.pythonVersion").getOrElse("3.14")
 
 android {
     namespace = "com.mobilestudio"
     compileSdk = 35
-    providers.gradleProperty("mobilestudio.ndkVersion").orNull?.let { ndkVersion = it }
+
+    providers.gradleProperty("mobilestudio.ndkVersion").orNull?.let {
+        ndkVersion = it
+    }
 
     defaultConfig {
         applicationId = "com.mobilestudio"
@@ -20,19 +24,25 @@ android {
         versionCode = 2
         versionName = "0.2.0"
 
-        buildConfigField("String", "PYTHON_VERSION", "\"$pythonVersion\"")
+        buildConfigField(
+            "String",
+            "PYTHON_VERSION",
+            "\"$pythonVersion\""
+        )
 
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            abiFilters += listOf(
+                "armeabi-v7a",
+                "arm64-v8a",
+                "x86",
+                "x86_64"
+            )
         }
 
         externalNativeBuild {
             cmake {
                 cppFlags += "-std=c++17"
-                arguments += listOf(
-                    "-DPYTHON_VERSION=$pythonVersion",
-                    "-DPYEXEC_OUT=${layout.buildDirectory.get().asFile.absolutePath}/pyexec"
-                )
+                arguments += "-DPYTHON_VERSION=$pythonVersion"
             }
         }
     }
@@ -50,10 +60,10 @@ android {
     }
 
     packaging {
-        jniLibs { useLegacyPackaging = true }
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
-
-    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("pyexec"))
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -75,20 +85,40 @@ val editorDir = rootProject.layout.projectDirectory.dir("editor-web")
 
 val buildEditor by tasks.registering(Exec::class) {
     workingDir = editorDir.asFile
-    commandLine("sh", "-c", "npm install --no-audit --no-fund && npm run build")
+    commandLine(
+        "sh",
+        "-c",
+        "npm install --no-audit --no-fund && npm run build"
+    )
+
     inputs.dir(editorDir.dir("src"))
     inputs.file(editorDir.file("package.json"))
     inputs.file(editorDir.file("index.html"))
     inputs.file(editorDir.file("build.mjs"))
-    outputs.dir(layout.projectDirectory.dir("src/main/assets/editor"))
-    onlyIf { !project.hasProperty("skipEditorBuild") }
+
+    outputs.dir(
+        layout.projectDirectory.dir("src/main/assets/editor")
+    )
+
+    onlyIf {
+        !project.hasProperty("skipEditorBuild")
+    }
 }
 
-tasks.named("preBuild") { dependsOn(buildEditor) }
+tasks.named("preBuild") {
+    dependsOn(buildEditor)
+}
 
 afterEvaluate {
-    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
-        dependsOn(tasks.matching { it.name.startsWith("buildCMake") })
+    tasks.matching {
+        it.name.startsWith("merge") &&
+            it.name.endsWith("JniLibFolders")
+    }.configureEach {
+        dependsOn(
+            tasks.matching {
+                it.name.startsWith("buildCMake")
+            }
+        )
     }
 }
 
@@ -96,15 +126,19 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.10.0")
+
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
