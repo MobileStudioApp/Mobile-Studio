@@ -1,0 +1,43 @@
+{
+  "id": "sample.midnight",
+  "name": "Midnight Sample",
+  "version": "1.0.0",
+  "description": "Example theme, snippets, a shell command and a Lua runner.",
+  "themes": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "dark": true,
+      "colors": {
+        "background": "#0d1117",
+        "foreground": "#c9d1d9",
+        "selection": "#264f78",
+        "cursor": "#58a6ff",
+        "gutter": "#484f58",
+        "lineHighlight": "#161b22",
+        "accent": "#58a6ff",
+        "keyword": "#ff7b72",
+        "string": "#a5d6ff",
+        "comment": "#8b949e",
+        "number": "#79c0ff",
+        "function": "#d2a8ff",
+        "type": "#ffa657",
+        "property": "#7ee787",
+        "operator": "#ff7b72",
+        "panel": "#161b22",
+        "panelText": "#c9d1d9"
+      }
+    }
+  ],
+  "snippets": [
+    { "language": "python", "prefix": "ifmain", "label": "main guard", "body": "if __name__ == \"__main__\":\n\t${main()}" },
+    { "language": "python", "prefix": "defn", "label": "function", "body": "def ${name}(${args}):\n\t${pass}" },
+    { "language": "*", "prefix": "todo", "label": "TODO note", "body": "TODO: ${}" }
+  ],
+  "commands": [
+    { "title": "Run unit tests", "shell": "python -m unittest discover" }
+  ],
+  "runners": [
+    { "extensions": ["lua"], "command": "lua {file}" }
+  ]
+}
