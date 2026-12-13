@@ -508,7 +508,9 @@ function diagnose() {
   const c = document.querySelector(".cm-content");
   const g = document.querySelector(".cm-gutters");
   el.textContent =
-    "cm " + (e ? e.offsetWidth + "x" + e.offsetHeight : "none") +
+    "vp " + window.innerWidth + "x" + window.innerHeight +
+    " ed " + (document.getElementById("editor").offsetHeight) +
+    " cm " + (e ? e.offsetWidth + "x" + e.offsetHeight : "none") +
     " fg " + (c ? getComputedStyle(c).color : "-") +
     " gut " + (g ? getComputedStyle(g).backgroundColor : "-");
 }
