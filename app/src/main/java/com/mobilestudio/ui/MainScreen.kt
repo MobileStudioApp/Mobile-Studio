@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -47,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,6 +77,8 @@ fun MainScreen(
     StudioTheme(dark) {
         val c = LocalStudio.current
         val imeVisible = WindowInsets.isImeVisible
+        val density = LocalDensity.current
+        val keyboardTakesSpace = WindowInsets.ime.getBottom(density) > with(density) { 160.dp.roundToPx() }
         BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).safeDrawingPadding()) {
             val wide = maxWidth >= 720.dp
             LaunchedEffect(wide) { vm.sidebarOpen = wide }
@@ -91,7 +96,7 @@ fun MainScreen(
                             TabBar(vm)
                             EditorSurface(vm, controller, Modifier.weight(1f).fillMaxWidth())
                             if (imeVisible && !vm.terminalFocused && vm.tabs.isNotEmpty()) SymbolBar(vm)
-                            val showTerminal = vm.terminalOpen && !(imeVisible && !vm.terminalFocused)
+                            val showTerminal = vm.terminalOpen && !(keyboardTakesSpace && !vm.terminalFocused)
                             if (showTerminal) TerminalPanel(vm, Modifier.fillMaxWidth().fillMaxHeight(0.42f))
                         }
                         if (!wide && vm.sidebarOpen) {
@@ -115,6 +120,7 @@ fun MainScreen(
 private fun TopBar(vm: StudioViewModel) {
     val c = LocalStudio.current
     var menu by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
     Row(
         Modifier.fillMaxWidth().height(48.dp).background(c.panel).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -129,10 +135,10 @@ private fun TopBar(vm: StudioViewModel) {
         if (tab != null) {
             IconButton(onClick = { vm.saveActive() }) { Icon(Icons.Default.Save, "Save", tint = if (tab.dirty) c.accent else c.muted) }
             if (vm.canRun(tab.file)) {
-                IconButton(onClick = { vm.runActive() }) { Icon(Icons.Default.PlayArrow, "Run", tint = Color(0xFF4CAF50)) }
+                IconButton(onClick = { keyboard?.hide(); vm.runActive() }) { Icon(Icons.Default.PlayArrow, "Run", tint = Color(0xFF4CAF50)) }
             }
         }
-        IconButton(onClick = { vm.toggleTerminal() }) {
+        IconButton(onClick = { if (!vm.terminalOpen) keyboard?.hide(); vm.toggleTerminal() }) {
             Icon(Icons.Default.Terminal, "Terminal", tint = if (vm.terminalOpen) c.accent else c.muted)
         }
         Box {
@@ -140,7 +146,7 @@ private fun TopBar(vm: StudioViewModel) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text("Save all") }, onClick = { menu = false; vm.saveAll() })
                 DropdownMenuItem(text = { Text("Find in file") }, onClick = { menu = false; vm.editor?.command("find") })
-                DropdownMenuItem(text = { Text("New terminal") }, onClick = { menu = false; vm.newTerminal() })
+                DropdownMenuItem(text = { Text("New terminal") }, onClick = { menu = false; keyboard?.hide(); vm.newTerminal() })
                 if (vm.projectRoot != null) {
                     DropdownMenuItem(text = { Text("Export project as zip") }, onClick = { menu = false; vm.exportProject() })
                 }
